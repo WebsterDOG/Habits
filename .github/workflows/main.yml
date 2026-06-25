@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Big Ass Cal">
+<meta name="theme-color" content="#0d0f14">
+<title>Big Ass Calendar 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+  :root {
+    --bg:#0d0f14; --surface:#141820; --surface2:#1c2230; --border:#252e40;
+    --text:#e8eaf0; --muted:#6b7a99;
+    --green:#22c87a; --green-dim:#0d4a2a;
+    --yellow:#f5c542; --yellow-dim:#4a3c0d;
+    --red:#f04f4f; --red-dim:#4a0d0d;
+    --accent:#5b8dee; --accent-dim:#1a2a5e;
+    --orange:#f0a040; --orange-dim:#3a2200;
+    --font-display:'DM Serif Display',serif; --font-body:'DM Sans',sans-serif;
+    --tabbar-h:64px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-top: env(safe-area-inset-top, 0px);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{background:var(--bg);}
+  body{color:var(--text);font-family:var(--font-body);min-height:100vh;line-height:1.5;
+    padding-bottom:calc(var(--tabbar-h) + var(--safe-bottom) + 10px);
+    overscroll-behavior-y:none;
+  }
+  button{font-family:var(--font-body);}
+  input,textarea,select{font-family:var(--font-body);}
+
+  /* ===== HEADER ===== */
+  header{
+    background:linear-gradient(135deg,#0d0f14 0%,#141820 60%,#1a2035 100%);
+    border-bottom:1px solid var(--border);
+    padding:calc(var(--safe-top) + 14px) 16px 12px;
+    position:sticky;top:0;z-index:100;
+  }
+  .header-row{display:flex;align-items:center;justify-content:space-between;}
+  .logo{font-family:var(--font-display);font-size:19px;color:var(--text);letter-spacing:-0.3px;}
+  .logo span{color:var(--orange);}
+  .date-display{font-size:11px;color:var(--muted);font-weight:300;text-align:right;}
+  .quote-bar{
+    margin-top:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;
+    padding:8px 12px;display:flex;align-items:center;gap:8px;
+  }
+  .quote-bar .q-icon{font-size:13px;flex-shrink:0;}
+  .quote-bar .q-text{font-size:11px;color:var(--muted);font-style:italic;line-height:1.35;}
+
+  /* ===== PAGE CONTAINER ===== */
+  main{padding:14px 14px 24px;max-width:600px;margin:0 auto;}
+  .view{display:none;} .view.active{display:block;animation:fadeIn 0.2s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+  /* ===== BOTTOM TAB BAR (app-style nav) ===== */
+  .tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:200;
+    background:rgba(20,24,32,0.96);backdrop-filter:blur(14px);
+    border-top:1px solid var(--border);
+    display:flex;
+    padding-bottom:var(--safe-bottom);
+    height:calc(var(--tabbar-h) + var(--safe-bottom));
+  }
+  .tabbar-btn{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    background:none;border:none;color:var(--muted);cursor:pointer;
+    font-size:10px;font-weight:600;padding:6px 2px;transition:color 0.15s;
+    -webkit-user-select:none;user-select:none;
+  }
+  .tabbar-btn .tb-icon{font-size:20px;line-height:1;transition:transform 0.15s;}
+  .tabbar-btn.active{color:var(--orange);}
+  .tabbar-btn.active .tb-icon{transform:scale(1.12);}
+  .tabbar-btn:active .tb-icon{transform:scale(0.9);}
+
+  /* ===== CARDS ===== */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px;}
+  .card-title{font-family:var(--font-display);font-size:16px;color:var(--text);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .card-title-left{display:flex;align-items:center;gap:8px;}
+  .card-title .icon{font-size:18px;}
+  .section-score{font-family:var(--font-display);font-size:20px;line-height:1;}
+  .section-score.green{color:var(--green);} .section-score.orange{color:var(--orange);}
+  .pts-label{font-size:10px;font-family:var(--font-body);color:var(--muted);margin-left:2px;}
+
+  /* ===== COLLAPSIBLE SECTION (mobile accordion) ===== */
+  .accordion{background:var(--surface);border:1px solid var(--border);border-radius:16px;margin-bottom:12px;overflow:hidden;}
+  .accordion-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:16px;cursor:pointer;-webkit-user-select:none;user-select:none;
+  }
+  .accordion-head-left{display:flex;align-items:center;gap:10px;}
+  .accordion-head .ic{font-size:20px;}
+  .accordion-head .ttl{font-family:var(--font-display);font-size:16px;color:var(--text);}
+  .accordion-head .chev{font-size:14px;color:var(--muted);transition:transform 0.2s;}
+  .accordion.open .chev{transform:rotate(90deg);}
+  .accordion-score{font-family:var(--font-display);font-size:18px;color:var(--orange);}
+  .accordion-score.has-pts{color:var(--green);}
+  .accordion-body{display:none;padding:0 16px 16px;}
+  .accordion.open .accordion-body{display:block;}
+
+  /* ===== GRIDS ===== */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+  .grid-4{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .mb-10{margin-bottom:10px;} .mb-14{margin-bottom:14px;}
+
+  /* ===== STAT PILLS ===== */
+  .stat-pill{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:13px 12px;text-align:center;position:relative;overflow:hidden;}
+  .stat-pill::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+  .stat-pill.green::before{background:var(--green);} .stat-pill.yellow::before{background:var(--yellow);}
+  .stat-pill.red::before{background:var(--red);} .stat-pill.blue::before{background:var(--accent);} .stat-pill.orange::before{background:var(--orange);}
+  .stat-pill .stat-label{font-size:9.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;}
+  .stat-pill .stat-value{font-family:var(--font-display);font-size:24px;line-height:1;}
+  .stat-pill.green .stat-value{color:var(--green);} .stat-pill.yellow .stat-value{color:var(--yellow);}
+  .stat-pill.red .stat-value{color:var(--red);} .stat-pill.blue .stat-value{color:var(--accent);} .stat-pill.orange .stat-value{color:var(--orange);}
+  .stat-pill .stat-sub{font-size:9.5px;color:var(--muted);margin-top:2px;}
+
+  /* ===== SCOREBOARD ===== */
+  .scoreboard{
+    background:linear-gradient(135deg,#0d1220,#141820);border:1px solid var(--orange);border-radius:18px;
+    padding:18px 18px 16px;margin-bottom:14px;position:sticky;top:calc(var(--safe-top) + 90px);z-index:50;
+  }
+  .scoreboard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--orange),var(--green));border-radius:18px 18px 0 0;}
+  .scoreboard-title{font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+  .scoreboard-total{font-family:var(--font-display);font-size:44px;line-height:1;margin-bottom:2px;transition:all 0.3s;}
+  .scoreboard-total.green{color:var(--green);} .scoreboard-total.orange{color:var(--orange);}
+  .scoreboard-goal{font-size:12px;color:var(--muted);margin-bottom:10px;}
+  .progress-bar-wrap{background:var(--surface2);border-radius:100px;height:8px;overflow:hidden;margin-bottom:10px;}
+  .progress-bar-fill{height:100%;border-radius:100px;transition:width 0.5s ease;background:linear-gradient(90deg,var(--orange),var(--green));}
+  .section-scores{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+  .sec-score-box{background:var(--surface2);border-radius:9px;padding:7px 4px;text-align:center;border:1px solid var(--border);}
+  .sec-score-box .sec-label{font-size:13px;margin-bottom:2px;}
+  .sec-score-box .sec-val{font-family:var(--font-display);font-size:15px;line-height:1;transition:all 0.3s;}
+  .sec-score-box .sec-val.green{color:var(--green);} .sec-score-box .sec-val.orange{color:var(--orange);}
+
+  /* ===== FORM ELEMENTS ===== */
+  label{display:block;font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;}
+  input[type="text"],input[type="number"],input[type="date"],textarea,select{
+    width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);
+    font-size:16px;padding:11px 12px;outline:none;transition:border-color 0.2s;resize:vertical;
+    -webkit-appearance:none;appearance:none;
+  }
+  input:focus,textarea:focus,select:focus{border-color:var(--orange);}
+  textarea{min-height:70px;font-size:14px;}
+  .form-row{margin-bottom:12px;}
+
+  /* Number input with +/- steppers for fast mobile entry */
+  .stepper-row{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:6px;margin-bottom:8px;}
+  .stepper-label{flex:1;font-size:12.5px;font-weight:500;color:var(--text);padding-left:4px;line-height:1.3;}
+  .stepper-label .pts-sub{display:block;font-size:10px;color:var(--muted);font-weight:400;margin-top:1px;}
+  .stepper-btn{
+    width:34px;height:34px;border-radius:8px;border:none;background:var(--border);color:var(--text);
+    font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;
+    flex-shrink:0;transition:background 0.15s;
+  }
+  .stepper-btn:active{background:var(--orange);}
+  .stepper-val{
+    width:42px;text-align:center;font-family:var(--font-display);font-size:17px;color:var(--text);flex-shrink:0;
+  }
+
+  .toggle-grid{display:flex;flex-direction:column;gap:8px;}
+  .toggle-item{
+    display:flex;align-items:center;justify-content:space-between;background:var(--surface2);
+    border:1.5px solid var(--border);border-radius:12px;padding:13px 14px;cursor:pointer;
+    transition:all 0.15s;-webkit-user-select:none;user-select:none;min-height:48px;
+  }
+  .toggle-item:active{transform:scale(0.985);}
+  .toggle-item.on{border-color:var(--green);background:#0d2e1c;}
+  .toggle-item.on-orange{border-color:var(--orange);background:var(--orange-dim);}
+  .toggle-item.on-red{border-color:var(--red);background:var(--red-dim);}
+  .toggle-label{font-size:14px;font-weight:500;}
+  .toggle-item.on .toggle-label{color:var(--green);} .toggle-item.on-orange .toggle-label{color:var(--orange);} .toggle-item.on-red .toggle-label{color:var(--red);}
+  .toggle-dot{width:24px;height:24px;border-radius:50%;background:var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;transition:background 0.15s;}
+  .toggle-item.on .toggle-dot{background:var(--green);} .toggle-item.on-orange .toggle-dot{background:var(--orange);} .toggle-item.on-red .toggle-dot{background:var(--red);}
+
+  input[type="range"]{width:100%;-webkit-appearance:none;height:8px;background:var(--surface2);border-radius:4px;outline:none;border:none;padding:0;}
+  input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--orange);cursor:pointer;border:3px solid var(--bg);}
+  .slider-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px;}
+  .slider-value{font-family:var(--font-display);font-size:26px;color:var(--text);text-align:center;margin-bottom:4px;}
+
+  .mood-grid{display:flex;gap:6px;flex-wrap:wrap;}
+  .mood-btn{
+    background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;padding:9px 13px;font-size:13px;
+    cursor:pointer;transition:all 0.15s;color:var(--muted);min-height:40px;
+  }
+  .mood-btn:active{transform:scale(0.96);}
+  .mood-btn.selected{border-color:var(--orange);background:var(--orange-dim);color:var(--orange);}
+
+  /* Sticky save bar at bottom of Log page */
+  .save-bar{
+    position:sticky;bottom:calc(var(--tabbar-h) + var(--safe-bottom) + 10px);
+    margin-top:6px;
+  }
+  .btn-primary{
+    background:var(--orange);color:#fff;border:none;border-radius:14px;padding:16px;font-size:15px;font-weight:700;
+    cursor:pointer;transition:all 0.15s;width:100%;box-shadow:0 6px 20px rgba(240,160,64,0.35);
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .btn-primary:active{transform:scale(0.98);background:#d88a20;}
+
+  .section-heading{font-family:var(--font-display);font-size:19px;color:var(--text);margin-bottom:14px;}
+  .section-heading span{color:var(--orange);}
+  .section-heading.sm{font-size:15px;margin-bottom:10px;}
+
+  .badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:700;white-space:nowrap;}
+  .badge.green{background:var(--green-dim);color:var(--green);} .badge.yellow{background:var(--yellow-dim);color:var(--yellow);}
+  .badge.red{background:var(--red-dim);color:var(--red);} .badge.blue{background:var(--accent-dim);color:var(--accent);} .badge.orange{background:var(--orange-dim);color:var(--orange);}
+
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle;}
+  .dot.g{background:var(--green);} .dot.y{background:var(--yellow);} .dot.r{background:var(--red);}
+
+  .streak-row{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;}
+  .streak-dot{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#fff;}
+  .streak-dot.g{background:var(--green);} .streak-dot.empty{background:var(--border);}
+
+  .divider{border:none;border-top:1px solid var(--border);margin:14px 0;}
+  .chart-container{position:relative;height:180px;}
+
+  /* ===== ACTIVITY CALENDAR ===== */
+  .cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  .cal-nav-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:10px;width:38px;height:38px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .cal-nav-btn:active{background:var(--orange-dim);}
+  .cal-month-label{font-family:var(--font-display);font-size:18px;color:var(--text);}
+  .cal-day-headers{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px;}
+  .cal-day-hdr{text-align:center;font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;padding-bottom:2px;}
+  .cal-cell-big{
+    min-height:58px;border-radius:9px;border:1.5px solid var(--border);background:var(--surface2);
+    padding:5px 4px;cursor:pointer;transition:all 0.15s;position:relative;
+    display:flex;flex-direction:column;gap:2px;-webkit-user-select:none;user-select:none;
+  }
+  .cal-cell-big:active{transform:scale(0.95);}
+  .cal-cell-big.today{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange);}
+  .cal-cell-big.logged{border-color:var(--green);}
+  .cal-cell-big.selected{border-color:var(--accent);background:#1a2a4a;}
+  .cal-cell-big.empty-cell{background:transparent;border-color:transparent;cursor:default;}
+  .cal-cell-big .day-num{font-size:11px;font-weight:700;color:var(--muted);line-height:1;}
+  .cal-cell-big.today .day-num{color:var(--orange);}
+  .cal-cell-big.logged .day-num{color:var(--green);}
+  .cal-cell-big .day-activity{font-size:8.5px;line-height:1.2;border-radius:4px;padding:1px 3px;margin-top:1px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .cal-cell-big .day-activity.c-orange{background:rgba(240,160,64,0.25);color:var(--orange);}
+  .cal-cell-big .day-activity.c-green{background:rgba(34,200,122,0.25);color:var(--green);}
+  .cal-cell-big .day-activity.c-blue{background:rgba(91,141,238,0.25);color:var(--accent);}
+  .cal-cell-big .day-activity.c-yellow{background:rgba(245,197,66,0.25);color:var(--yellow);}
+  .cal-cell-big .day-activity.c-red{background:rgba(240,79,79,0.25);color:var(--red);}
+  .cal-cell-big .day-activity.c-default{background:var(--surface);color:var(--muted);}
+  .cal-cell-big .day-score-dot{width:5px;height:5px;border-radius:50%;background:var(--green);position:absolute;top:4px;right:4px;}
+  .color-dot{width:30px;height:30px;border-radius:50%;cursor:pointer;border:2px solid transparent;}
+  .color-dot.active{border-color:#fff !important;}
+
+  /* Day panel as bottom sheet on mobile */
+  .sheet-overlay{
+    display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:300;
+  }
+  .sheet-overlay.open{display:block;}
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:301;
+    background:var(--surface);border-radius:20px 20px 0 0;border-top:1px solid var(--border);
+    padding:14px 16px calc(var(--safe-bottom) + 20px);
+    max-height:80vh;overflow-y:auto;
+    transform:translateY(100%);transition:transform 0.25s ease;
+  }
+  .sheet.open{transform:translateY(0);}
+  .sheet-handle{width:36px;height:4px;background:var(--border);border-radius:99px;margin:0 auto 12px;}
+
+  /* ===== ADVENTURE / HABIT CARDS ===== */
+  .adventure-card{
+    background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;padding:12px 13px;
+    cursor:pointer;transition:all 0.15s;display:flex;align-items:center;gap:11px;min-height:48px;
+  }
+  .adventure-card:active{transform:scale(0.985);}
+  .adventure-card.done{border-color:var(--green);background:#0d2e1c;}
+  .adventure-card.done .adv-name{text-decoration:line-through;color:var(--muted);}
+  .adv-icon{font-size:20px;flex-shrink:0;}
+  .adv-name{font-size:13px;color:var(--text);line-height:1.35;}
+  .adv-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;transition:all 0.15s;margin-left:auto;}
+  .adventure-card.done .adv-check{background:var(--green);border-color:var(--green);}
+
+  .history-table{width:100%;border-collapse:collapse;font-size:12px;}
+  .history-table th{text-align:left;padding:8px 8px;font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px;border-bottom:1px solid var(--border);}
+  .history-table td{padding:9px 8px;border-bottom:1px solid #1a2030;vertical-align:middle;}
+  .history-list-item{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;}
+  .hli-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+  .hli-date{font-size:13px;font-weight:600;color:var(--text);}
+  .hli-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;}
+  .hli-win{font-size:12px;color:var(--muted);margin-top:6px;font-style:italic;}
+
+  .score-ring-wrap{display:flex;align-items:center;gap:14px;}
+  .score-ring{position:relative;width:62px;height:62px;flex-shrink:0;}
+  .score-ring svg{width:62px;height:62px;transform:rotate(-90deg);}
+  .score-ring .ring-track{fill:none;stroke:var(--border);stroke-width:7;}
+  .score-ring .ring-fill{fill:none;stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset 0.6s ease;}
+  .score-ring .ring-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-display);font-size:15px;}
+  .ring-sub{font-size:8px;font-family:var(--font-body);color:var(--muted);}
+
+  #banner{display:none;border-radius:14px;padding:13px 16px;margin-bottom:14px;font-size:13px;font-weight:500;line-height:1.5;border-left:4px solid;animation:slideIn 0.3s ease;}
+  @keyframes slideIn{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+  #banner.great{background:var(--green-dim);border-color:var(--green);color:var(--green);}
+  #banner.motivate{background:var(--orange-dim);border-color:var(--orange);color:var(--orange);}
+
+  .journal-prompt{font-size:11.5px;color:var(--muted);font-style:italic;margin-bottom:8px;}
+
+  /* Q tabs scrollable on mobile */
+  .qtab-row{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;}
+  .qtab-row .mood-btn{flex-shrink:0;}
+
+  /* Empty state */
+  .empty-state{text-align:center;color:var(--muted);font-size:13px;padding:24px 12px;line-height:1.6;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-row">
+    <div class="logo">Big Ass<span> Cal</span></div>
+    <div class="date-display" id="headerDate"></div>
+  </div>
+  <div class="quote-bar">
+    <span class="q-icon">✨</span>
+    <div class="q-text" id="dailyQuote"></div>
+  </div>
+</header>
+
+<main>
+
+<!-- ═══ DAILY LOG ═══════════════════════════════════════════ -->
+<div id="view-log" class="view active">
+  <div id="banner"></div>
+
+  <div class="scoreboard">
+    <div class="scoreboard-title">🏆 Today's Live Score</div>
+    <div class="scoreboard-total orange" id="liveTotal">0</div>
+    <div class="scoreboard-goal" id="liveGoalText">0 / 500 pts — keep stacking!</div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="liveProgressBar" style="width:0%"></div></div>
+    <div class="section-scores">
+      <div class="sec-score-box"><div class="sec-label">🍷</div><div class="sec-val orange" id="scAlcohol">0</div></div>
+      <div class="sec-score-box"><div class="sec-label">💪</div><div class="sec-val orange" id="scWorkout">0</div></div>
+      <div class="sec-score-box"><div class="sec-label">🥗</div><div class="sec-val orange" id="scNutrition">0</div></div>
+      <div class="sec-score-box"><div class="sec-label">🎸</div><div class="sec-val orange" id="scHabits">0</div></div>
+      <div class="sec-score-box"><div class="sec-label">🧠</div><div class="sec-val orange" id="scMindset">0</div></div>
+    </div>
+  </div>
+
+  <div class="card mb-14" style="padding:12px 16px;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="cal-nav-btn" onclick="shiftLogDate(-1)">‹</button>
+      <input type="date" id="logDate" onchange="loadLogForDate(this.value)" style="flex:1;text-align:center;">
+      <button class="cal-nav-btn" onclick="shiftLogDate(1)">›</button>
+    </div>
+  </div>
+
+  <!-- ALCOHOL -->
+  <div class="accordion open" id="acc-alcohol">
+    <div class="accordion-head" onclick="toggleAccordion('acc-alcohol')">
+      <div class="accordion-head-left"><span class="ic">🍷</span><span class="ttl">Alcohol</span></div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="accordion-score" id="cardScAlcohol">0</span><span class="chev">›</span>
+      </div>
+    </div>
+    <div class="accordion-body">
+      <div class="toggle-grid mb-14">
+        <div class="toggle-item" id="togNoAlcohol" onclick="tog('togNoAlcohol','on');liveUpdate()"><span class="toggle-label">🚫 No Alcohol — 100 pts</span><div class="toggle-dot">✓</div></div>
+        <div class="toggle-item" id="togDrank" onclick="tog('togDrank','on-red');liveUpdate()"><span class="toggle-label">🍺 Drank Alcohol</span><div class="toggle-dot">✗</div></div>
+      </div>
+      <div class="form-row">
+        <label>How do you feel about it?</label>
+        <div class="mood-grid" id="alcoholMood">
+          <button class="mood-btn" onclick="selectAlcMood(this)">🌟 Proud</button>
+          <button class="mood-btn" onclick="selectAlcMood(this)">😐 Neutral</button>
+          <button class="mood-btn" onclick="selectAlcMood(this)">😞 Regret</button>
+        </div>
+      </div>
+      <div class="form-row"><label>Alcohol Journal</label><textarea id="alcoholNotes" placeholder="Context, social situation, how did it make you feel..."></textarea></div>
+    </div>
+  </div>
+
+  <!-- WORKOUT -->
+  <div class="accordion" id="acc-workout">
+    <div class="accordion-head" onclick="toggleAccordion('acc-workout')">
+      <div class="accordion-head-left"><span class="ic">💪</span><span class="ttl">Workout</span></div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="accordion-score" id="cardScWorkout">0</span><span class="chev">›</span>
+      </div>
+    </div>
+    <div class="accordion-body">
+      <div class="toggle-grid mb-14">
+        <div class="toggle-item" id="togColdPlunge" onclick="tog('togColdPlunge','on-orange');liveUpdate()"><span class="toggle-label">🧊 Cold Plunge — 100 pts</span><div class="toggle-dot">✓</div></div>
+        <div class="toggle-item" id="togSauna" onclick="tog('togSauna','on-orange');liveUpdate()"><span class="toggle-label">🧖 Sauna — 150 pts</span><div class="toggle-dot">✓</div></div>
+      </div>
+
+      <div class="stepper-row">
+        <div class="stepper-label">🏃 Miles run / hiked<span class="pts-sub">50 pts each</span></div>
+        <button class="stepper-btn" onclick="stepVal('runMiles',-0.25,0)">−</button>
+        <div class="stepper-val" id="runMiles_disp">0</div>
+        <button class="stepper-btn" onclick="stepVal('runMiles',0.25,0)">+</button>
+      </div>
+      <div class="stepper-row">
+        <div class="stepper-label">🚴 Miles biked<span class="pts-sub">15 pts each</span></div>
+        <button class="stepper-btn" onclick="stepVal('bikeMiles',-0.5,0)">−</button>
+        <div class="stepper-val" id="bikeMiles_disp">0</div>
+        <button class="stepper-btn" onclick="stepVal('bikeMiles',0.5,0)">+</button>
+      </div>
+      <div class="stepper-row">
+        <div class="stepper-label">📱 Insta workouts<span class="pts-sub">75 pts each</span></div>
+        <button class="stepper-btn" onclick="stepVal('instaCount',-1,0)">−</button>
+        <div class="stepper-val" id="instaCount_disp">0</div>
+        <button class="stepper-btn" onclick="stepVal('instaCount',1,0)">+</button>
+      </div>
+      <div class="stepper-row">
+        <div class="stepper-label">💪 Push-ups<span class="pts-sub">1 pt each</span></div>
+        <button class="stepper-btn" onclick="stepVal('pushups',-5,0)">−</button>
+        <div class="stepper-val" id="pushups_disp">0</div>
+        <button class="stepper-btn" onclick="stepVal('pushups',5,0)">+</button>
+      </div>
+      <div class="stepper-row">
+        <div class="stepper-label">🤸 Sit-ups<span class="pts-sub">1 pt each</span></div>
+        <button class="stepper-btn" onclick="stepVal('situps',-5,0)">−</button>
+        <div class="stepper-val" id="situps_disp">0</div>
+        <button class="stepper-btn" onclick="stepVal('situps',5,0)">+</button>
+      </div>
+      <div class="stepper-row">
+        <div class="stepper-label">🏋️ Pull-ups<span class="pts-sub">3 pts each</span></div>
+        <button class="stepper-btn" onclick="stepVal('pullups',-1,0)">−</button>
+        <div class="stepper-val" id="pullups_disp">0</div>
+        <button class="stepper-btn" onclick="stepVal('pullups',1,0)">+</button>
+      </div>
+      <div class="stepper-row">
+        <div class="stepper-label">🦵 Squats<span class="pts-sub">1 pt each</span></div>
+        <button class="stepper-btn" onclick="stepVal('squats',-5,0)">−</button>
+        <div class="stepper-val" id="squats_disp">0</div>
+        <button class="stepper-btn" onclick="stepVal('squats',5,0)">+</button>
+      </div>
+      <div class="stepper-row">
+        <div class="stepper-label">🏊 Laps swam<span class="pts-sub">5 pts each</span></div>
+        <button class="stepper-btn" onclick="stepVal('swimLaps',-1,0)">−</button>
+        <div class="stepper-val" id="swimLaps_disp">0</div>
+        <button class="stepper-btn" onclick="stepVal('swimLaps',1,0)">+</button>
+      </div>
+      <div class="stepper-row">
+        <div class="stepper-label">💪 Arm workouts<span class="pts-sub">75 pts each</span></div>
+        <button class="stepper-btn" onclick="stepVal('armWorkouts',-1,0)">−</button>
+        <div class="stepper-val" id="armWorkouts_disp">0</div>
+        <button class="stepper-btn" onclick="stepVal('armWorkouts',1,0)">+</button>
+      </div>
+
+      <div class="form-row" style="margin-top:6px;"><label>Workout notes</label><textarea id="workoutNotes" placeholder="What did you do? How did it feel? PRs?"></textarea></div>
+    </div>
+  </div>
+
+  <!-- NUTRITION -->
+  <div class="accordion" id="acc-nutrition">
+    <div class="accordion-head" onclick="toggleAccordion('acc-nutrition')">
+      <div class="accordion-head-left"><span class="ic">🥗</span><span class="ttl">Nutrition</span></div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="accordion-score" id="cardScNutrition">0</span><span class="chev">›</span>
+      </div>
+    </div>
+    <div class="accordion-body">
+      <div class="toggle-grid mb-14">
+        <div class="toggle-item" id="togWater" onclick="tog('togWater','on');liveUpdate()"><span class="toggle-label">💧 1 Gallon Water — 10 pts</span><div class="toggle-dot">✓</div></div>
+        <div class="toggle-item" id="togSmoothie" onclick="tog('togSmoothie','on');liveUpdate()"><span class="toggle-label">🥤 Smoothie — 25 pts</span><div class="toggle-dot">✓</div></div>
+        <div class="toggle-item" id="togProteinShake" onclick="tog('togProteinShake','on');liveUpdate()"><span class="toggle-label">💪 Protein Shake — 25 pts</span><div class="toggle-dot">✓</div></div>
+        <div class="toggle-item" id="togGreenJuice" onclick="tog('togGreenJuice','on');liveUpdate()"><span class="toggle-label">🥬 Green Juice — 25 pts</span><div class="toggle-dot">✓</div></div>
+        <div class="toggle-item" id="togOliveOil" onclick="tog('togOliveOil','on');liveUpdate()"><span class="toggle-label">🫒 Olive Oil & Lemon — 25 pts</span><div class="toggle-dot">✓</div></div>
+        <div class="toggle-item" id="togCayenne" onclick="tog('togCayenne','on');liveUpdate()"><span class="toggle-label">🌶️ Cayenne & Ginger — 25 pts</span><div class="toggle-dot">✓</div></div>
+        <div class="toggle-item" id="togProcessed" onclick="tog('togProcessed','on-red');liveUpdate()"><span class="toggle-label">🚫 Ate Processed Food — −50 pts</span><div class="toggle-dot">✗</div></div>
+      </div>
+      <div class="form-row"><label>Meals / notes</label><textarea id="nutritionNotes" placeholder="Breakfast: eggs...&#10;Lunch: salad...&#10;Dinner: salmon..."></textarea></div>
+    </div>
+  </div>
+
+  <!-- HABITS -->
+  <div class="accordion" id="acc-habits">
+    <div class="accordion-head" onclick="toggleAccordion('acc-habits')">
+      <div class="accordion-head-left"><span class="ic">🎸</span><span class="ttl">Habits & Skills</span></div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="accordion-score" id="cardScHabits">0</span><span class="chev">›</span>
+      </div>
+    </div>
+    <div class="accordion-body">
+      <div class="toggle-grid mb-14">
+        <div class="toggle-item" id="togGuitar" onclick="tog('togGuitar','on');liveUpdate()"><span class="toggle-label">🎸 Guitar Practice</span><div class="toggle-dot">✓</div></div>
+        <div class="toggle-item" id="togRead" onclick="tog('togRead','on');liveUpdate()"><span class="toggle-label">📖 Read</span><div class="toggle-dot">✓</div></div>
+        <div class="toggle-item" id="togAI" onclick="tog('togAI','on');liveUpdate()"><span class="toggle-label">🤖 AI Training</span><div class="toggle-dot">✓</div></div>
+        <div class="toggle-item" id="togFloss" onclick="tog('togFloss','on');liveUpdate()"><span class="toggle-label">🦷 Flossed Teeth — 10 pts</span><div class="toggle-dot">✓</div></div>
+      </div>
+      <div class="form-row"><label>Notes</label><textarea id="habitsNotes" placeholder="Songs practiced, what you read, what you learned..."></textarea></div>
+    </div>
+  </div>
+
+  <!-- MINDSET -->
+  <div class="accordion" id="acc-mindset">
+    <div class="accordion-head" onclick="toggleAccordion('acc-mindset')">
+      <div class="accordion-head-left"><span class="ic">🧠</span><span class="ttl">Mindset</span></div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="accordion-score" id="cardScMindset">0</span><span class="chev">›</span>
+      </div>
+    </div>
+    <div class="accordion-body">
+      <div class="toggle-grid mb-14">
+        <div class="toggle-item" id="togMeditate" onclick="tog('togMeditate','on');liveUpdate()"><span class="toggle-label">🧘 Meditated — 50 pts</span><div class="toggle-dot">✓</div></div>
+        <div class="toggle-item" id="togGratitude" onclick="tog('togGratitude','on');liveUpdate()"><span class="toggle-label">🙏 Gratitude</span><div class="toggle-dot">✓</div></div>
+      </div>
+      <div class="form-row"><label>Today's Intention</label><textarea id="intentionText" placeholder="What will make today great?"></textarea></div>
+      <div class="form-row"><label>Top 3 Priorities</label><textarea id="prioritiesText" placeholder="1. ...&#10;2. ...&#10;3. ..."></textarea></div>
+      <div class="form-row"><label>3 Things I'm Grateful For</label><textarea id="gratitudeText" placeholder="1. ...&#10;2. ...&#10;3. ..."></textarea></div>
+    </div>
+  </div>
+
+  <!-- MOOD -->
+  <div class="accordion" id="acc-mood">
+    <div class="accordion-head" onclick="toggleAccordion('acc-mood')">
+      <div class="accordion-head-left"><span class="ic">💙</span><span class="ttl">Mood & Energy</span></div>
+      <span class="chev">›</span>
+    </div>
+    <div class="accordion-body">
+      <div class="form-row">
+        <label>Overall mood (1–10)</label>
+        <div class="slider-value" id="moodVal">7</div>
+        <input type="range" id="moodSlider" min="1" max="10" value="7" oninput="updateSlider('moodSlider','moodVal');liveUpdate()">
+        <div class="slider-labels"><span>Low</span><span>Okay</span><span>Amazing</span></div>
+      </div>
+      <div class="form-row" style="margin-top:10px;">
+        <label>Feeling tags</label>
+        <div class="mood-grid" id="feelingTags">
+          <button class="mood-btn" onclick="toggleMoodTag(this)">⚡ Energized</button>
+          <button class="mood-btn" onclick="toggleMoodTag(this)">🧠 Focused</button>
+          <button class="mood-btn" onclick="toggleMoodTag(this)">😌 Calm</button>
+          <button class="mood-btn" onclick="toggleMoodTag(this)">💪 Strong</button>
+          <button class="mood-btn" onclick="toggleMoodTag(this)">😴 Tired</button>
+          <button class="mood-btn" onclick="toggleMoodTag(this)">🔥 On Fire</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JOURNAL -->
+  <div class="accordion" id="acc-journal">
+    <div class="accordion-head" onclick="toggleAccordion('acc-journal')">
+      <div class="accordion-head-left"><span class="ic">✍️</span><span class="ttl">Journal</span></div>
+      <span class="chev">›</span>
+    </div>
+    <div class="accordion-body">
+      <p class="journal-prompt" id="journalPrompt"></p>
+      <div class="form-row"><label>Win of the Day 🏆</label><textarea id="winText" placeholder="What did you accomplish today?"></textarea></div>
+      <div class="form-row"><label>Notes & Reflections</label><textarea id="journalText" style="min-height:90px;" placeholder="Brain dump, ideas, lessons learned..."></textarea></div>
+    </div>
+  </div>
+
+  <div class="save-bar">
+    <button class="btn-primary" onclick="saveLog()">💾 Save Today's Log</button>
+  </div>
+</div>
+
+<!-- ═══ CALENDAR ════════════════════════════════════════════ -->
+<div id="view-calendar" class="view">
+  <div class="section-heading">Big Ass <span>Calendar</span></div>
+
+  <div class="card mb-14">
+    <div class="cal-nav">
+      <button class="cal-nav-btn" onclick="calPrev()">‹</button>
+      <div style="text-align:center;">
+        <div class="cal-month-label" id="calMonthLabel"></div>
+        <div style="font-size:10.5px;color:var(--muted);margin-top:1px;" id="calMonthProgress"></div>
+      </div>
+      <button class="cal-nav-btn" onclick="calNext()">›</button>
+    </div>
+    <div class="cal-day-headers">
+      <div class="cal-day-hdr">S</div><div class="cal-day-hdr">M</div><div class="cal-day-hdr">T</div>
+      <div class="cal-day-hdr">W</div><div class="cal-day-hdr">T</div><div class="cal-day-hdr">F</div><div class="cal-day-hdr">S</div>
+    </div>
+    <div id="calGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:3px;"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="card-title-left"><span class="icon">📋</span> Upcoming Activities</div></div>
+    <div id="calUpcomingList"></div>
+  </div>
+</div>
+
+<!-- Day detail bottom sheet -->
+<div class="sheet-overlay" id="sheetOverlay" onclick="closeDayPanel()"></div>
+<div class="sheet" id="daySheet">
+  <div class="sheet-handle"></div>
+  <div class="card-title">
+    <div class="card-title-left"><span class="icon">📝</span> <span id="calDayPanelTitle">Select a day</span></div>
+    <button onclick="closeDayPanel()" style="background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;">✕</button>
+  </div>
+  <div class="form-row">
+    <label>Activity / Event Label</label>
+    <input type="text" id="calDayActivity" placeholder="e.g. California Trip, Madison Birthday..." oninput="saveDayActivity()">
+  </div>
+  <div style="font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;font-weight:600;">Quick Tags</div>
+  <div class="mood-grid mb-14" id="calQuickTags">
+    <button class="mood-btn" onclick="applyQuickTag(this)">✈️ Travel</button>
+    <button class="mood-btn" onclick="applyQuickTag(this)">🏔️ Adventure</button>
+    <button class="mood-btn" onclick="applyQuickTag(this)">🏠 Home Day</button>
+    <button class="mood-btn" onclick="applyQuickTag(this)">💼 Work</button>
+    <button class="mood-btn" onclick="applyQuickTag(this)">🎉 Event</button>
+    <button class="mood-btn" onclick="applyQuickTag(this)">👨‍👧 Kids Day</button>
+    <button class="mood-btn" onclick="applyQuickTag(this)">🏋️ Race Day</button>
+    <button class="mood-btn" onclick="applyQuickTag(this)">🎸 Music</button>
+    <button class="mood-btn" onclick="applyQuickTag(this)">🌊 Water</button>
+    <button class="mood-btn" onclick="applyQuickTag(this)">❄️ Ski Day</button>
+  </div>
+  <div class="form-row">
+    <label>Notes</label>
+    <textarea id="calDayNotes" placeholder="Details about this day..." style="min-height:60px;" oninput="saveDayActivity()"></textarea>
+  </div>
+  <div style="font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;font-weight:600;">Color</div>
+  <div style="display:flex;gap:10px;margin-bottom:14px;">
+    <div onclick="setDayColor('orange')" style="background:var(--orange);" class="color-dot" data-color="orange"></div>
+    <div onclick="setDayColor('green')" style="background:var(--green);" class="color-dot" data-color="green"></div>
+    <div onclick="setDayColor('blue')" style="background:var(--accent);" class="color-dot" data-color="blue"></div>
+    <div onclick="setDayColor('yellow')" style="background:var(--yellow);" class="color-dot" data-color="yellow"></div>
+    <div onclick="setDayColor('red')" style="background:var(--red);" class="color-dot" data-color="red"></div>
+    <div onclick="setDayColor('')" style="background:var(--surface2);border:2px solid var(--border);font-size:11px;display:flex;align-items:center;justify-content:center;color:var(--muted);" class="color-dot">✕</div>
+  </div>
+  <div style="padding:10px 12px;background:var(--surface2);border-radius:10px;border:1px solid var(--border);">
+    <div style="font-size:10px;color:var(--muted);margin-bottom:4px;">Daily Log Score</div>
+    <div id="calDayScore" style="font-family:var(--font-display);font-size:22px;color:var(--orange);">—</div>
+    <div style="font-size:11px;color:var(--muted);" id="calDayScoreSub"></div>
+  </div>
+</div>
+
+<!-- ═══ ADVENTURES ═══════════════════════════════════════════ -->
+<div id="view-adventures" class="view">
+  <div class="section-heading">Adventure <span>Plan 2026</span></div>
+  <div class="grid-4 mb-14">
+    <div class="stat-pill orange"><div class="stat-label">🏔️ Colorado</div><div class="stat-value" id="advColoradoDone">0</div><div class="stat-sub">of 16</div></div>
+    <div class="stat-pill blue"><div class="stat-label">🇺🇸 USA</div><div class="stat-value" id="advUSADone">0</div><div class="stat-sub">of 7</div></div>
+    <div class="stat-pill yellow"><div class="stat-label">🌍 Global</div><div class="stat-value" id="advGlobalDone">0</div><div class="stat-sub">of 5</div></div>
+    <div class="stat-pill green"><div class="stat-label">⚡ Micro</div><div class="stat-value" id="advMicroDone">0</div><div class="stat-sub">of 19</div></div>
+  </div>
+
+  <div class="section-heading sm">Kevin's Rule — <span>Live Your List</span></div>
+
+  <div class="accordion open" id="acc-co">
+    <div class="accordion-head" onclick="toggleAccordion('acc-co')">
+      <div class="accordion-head-left"><span class="ic">🏔️</span><span class="ttl">Colorado</span></div>
+      <div style="display:flex;align-items:center;gap:8px;"><span class="badge orange" id="badgeColorado">0 / 16</span><span class="chev">›</span></div>
+    </div>
+    <div class="accordion-body"><div id="advColoradoList" style="display:flex;flex-direction:column;gap:8px;"></div></div>
+  </div>
+
+  <div class="accordion" id="acc-usa">
+    <div class="accordion-head" onclick="toggleAccordion('acc-usa')">
+      <div class="accordion-head-left"><span class="ic">🇺🇸</span><span class="ttl">USA</span></div>
+      <div style="display:flex;align-items:center;gap:8px;"><span class="badge blue" id="badgeUSA">0 / 7</span><span class="chev">›</span></div>
+    </div>
+    <div class="accordion-body"><div id="advUSAList" style="display:flex;flex-direction:column;gap:8px;"></div></div>
+  </div>
+
+  <div class="accordion" id="acc-global">
+    <div class="accordion-head" onclick="toggleAccordion('acc-global')">
+      <div class="accordion-head-left"><span class="ic">🌍</span><span class="ttl">Global</span></div>
+      <div style="display:flex;align-items:center;gap:8px;"><span class="badge yellow" id="badgeGlobal">0 / 5</span><span class="chev">›</span></div>
+    </div>
+    <div class="accordion-body"><div id="advGlobalList" style="display:flex;flex-direction:column;gap:8px;"></div></div>
+  </div>
+
+  <div class="accordion" id="acc-yearly">
+    <div class="accordion-head" onclick="toggleAccordion('acc-yearly')">
+      <div class="accordion-head-left"><span class="ic">🏆</span><span class="ttl">2026 Big Year</span></div>
+      <span class="chev">›</span>
+    </div>
+    <div class="accordion-body"><div id="advYearlyList" style="display:flex;flex-direction:column;gap:8px;"></div></div>
+  </div>
+
+  <div class="accordion" id="acc-micro">
+    <div class="accordion-head" onclick="toggleAccordion('acc-micro')">
+      <div class="accordion-head-left"><span class="ic">⚡</span><span class="ttl">Micro Adventures</span></div>
+      <div style="display:flex;align-items:center;gap:8px;"><span class="badge green" id="badgeMicro">0 / 19</span><span class="chev">›</span></div>
+    </div>
+    <div class="accordion-body"><div id="advMicroList" style="display:flex;flex-direction:column;gap:8px;"></div></div>
+  </div>
+</div>
+
+<!-- ═══ HABITS ═══════════════════════════════════════════════ -->
+<div id="view-habits" class="view">
+  <div class="section-heading">Quarterly <span>Habit Stack</span></div>
+  <div class="grid-4 mb-14">
+    <div class="stat-pill orange"><div class="stat-label">No-Alc Streak</div><div class="stat-value" id="habAlcFree">—</div><div class="stat-sub">days</div></div>
+    <div class="stat-pill green"><div class="stat-label">Guitar</div><div class="stat-value" id="habGuitar">—</div><div class="stat-sub">this week</div></div>
+    <div class="stat-pill yellow"><div class="stat-label">Reading</div><div class="stat-value" id="habRead">—</div><div class="stat-sub">this week</div></div>
+    <div class="stat-pill blue"><div class="stat-label">Avg Score</div><div class="stat-value" id="habAvgScore">—</div><div class="stat-sub">7-day</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="card-title-left"><span class="icon">🔥</span> Quarterly Habit Stacks</div></div>
+    <div class="qtab-row">
+      <button class="mood-btn selected" id="qTab0" onclick="selectQ(0)">Q1 Jan–Mar</button>
+      <button class="mood-btn" id="qTab1" onclick="selectQ(1)">Q2 Apr–Jun</button>
+      <button class="mood-btn" id="qTab2" onclick="selectQ(2)">Q3 Jul–Sep</button>
+      <button class="mood-btn" id="qTab3" onclick="selectQ(3)">Q4 Oct–Dec</button>
+    </div>
+    <div id="qHabitList"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="card-title-left"><span class="icon">📊</span> 7-Day Streaks</div></div>
+    <div class="grid-2">
+      <div><div style="font-size:11px;color:var(--muted);margin-bottom:6px;">🎸 Guitar</div><div class="streak-row" id="habGuitarRow"></div></div>
+      <div><div style="font-size:11px;color:var(--muted);margin-bottom:6px;">📖 Reading</div><div class="streak-row" id="habReadRow"></div></div>
+      <div><div style="font-size:11px;color:var(--muted);margin-bottom:6px;">🚫 No Alcohol</div><div class="streak-row" id="habAlcRow"></div></div>
+      <div><div style="font-size:11px;color:var(--muted);margin-bottom:6px;">🦷 Flossed</div><div class="streak-row" id="habFlossRow"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="card-title-left"><span class="icon">📈</span> Habit Completion — 14 Days</div></div>
+    <div class="chart-container"><canvas id="habitsChart"></canvas></div>
+  </div>
+
+  <div class="card" style="background:linear-gradient(135deg,#141820,#1c1010);border-color:var(--red);">
+    <div class="card-title"><div class="card-title-left"><span class="icon">🔥</span> Misogi Challenges</div></div>
+    <p style="font-size:11.5px;color:var(--muted);margin-bottom:12px;">One thing per year so hard it may not happen. Do it anyway.</p>
+    <div id="misogiList" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+</div>
+
+<!-- ═══ DASHBOARD ════════════════════════════════════════════ -->
+<div id="view-dashboard" class="view">
+  <div class="section-heading">Your <span>Stats</span></div>
+  <div class="grid-4 mb-14">
+    <div class="stat-pill orange"><div class="stat-label">7-Day Avg</div><div class="stat-value" id="kpiAvgScore">—</div><div class="stat-sub">pts/day</div></div>
+    <div class="stat-pill yellow"><div class="stat-label">Alcohol-Free</div><div class="stat-value" id="kpiAlcFree">—</div><div class="stat-sub">streak</div></div>
+    <div class="stat-pill blue"><div class="stat-label">Adventures</div><div class="stat-value" id="kpiAdventures">—</div><div class="stat-sub">complete</div></div>
+    <div class="stat-pill green"><div class="stat-label">Avg Mood</div><div class="stat-value" id="kpiMood">—</div><div class="stat-sub">/ 10</div></div>
+  </div>
+
+  <div class="grid-2 mb-14">
+    <div class="card" style="margin-bottom:0;"><div class="card-title"><div class="card-title-left"><span class="icon">🎸</span> Guitar</div></div><div class="score-ring-wrap"><div class="score-ring"><svg viewBox="0 0 62 62"><circle class="ring-track" cx="31" cy="31" r="26"/><circle class="ring-fill" cx="31" cy="31" r="26" stroke="var(--yellow)" stroke-dasharray="163.4" stroke-dashoffset="163.4" id="ringGuitarFill"/></svg><div class="ring-label"><span id="ringGuitarVal">—</span></div></div><div class="streak-row" id="dashGuitarRow"></div></div></div>
+    <div class="card" style="margin-bottom:0;"><div class="card-title"><div class="card-title-left"><span class="icon">📖</span> Reading</div></div><div class="score-ring-wrap"><div class="score-ring"><svg viewBox="0 0 62 62"><circle class="ring-track" cx="31" cy="31" r="26"/><circle class="ring-fill" cx="31" cy="31" r="26" stroke="var(--accent)" stroke-dasharray="163.4" stroke-dashoffset="163.4" id="ringReadFill"/></svg><div class="ring-label"><span id="ringReadVal">—</span></div></div><div class="streak-row" id="dashReadRow"></div></div></div>
+  </div>
+  <div class="grid-2 mb-14">
+    <div class="card" style="margin-bottom:0;"><div class="card-title"><div class="card-title-left"><span class="icon">🚫</span> No Alcohol</div></div><div class="score-ring-wrap"><div class="score-ring"><svg viewBox="0 0 62 62"><circle class="ring-track" cx="31" cy="31" r="26"/><circle class="ring-fill" cx="31" cy="31" r="26" stroke="var(--green)" stroke-dasharray="163.4" stroke-dashoffset="163.4" id="ringAlcFill"/></svg><div class="ring-label"><span id="ringAlcVal">—</span></div></div><div class="streak-row" id="dashAlcRow"></div></div></div>
+    <div class="card" style="margin-bottom:0;"><div class="card-title"><div class="card-title-left"><span class="icon">🦷</span> Flossed</div></div><div class="score-ring-wrap"><div class="score-ring"><svg viewBox="0 0 62 62"><circle class="ring-track" cx="31" cy="31" r="26"/><circle class="ring-fill" cx="31" cy="31" r="26" stroke="var(--orange)" stroke-dasharray="163.4" stroke-dashoffset="163.4" id="ringFlossFill"/></svg><div class="ring-label"><span id="ringFlossVal">—</span></div></div><div class="streak-row" id="dashFlossRow"></div></div></div>
+  </div>
+
+  <div class="card"><div class="card-title"><div class="card-title-left"><span class="icon">📊</span> Daily Score (30 days)</div></div><div class="chart-container"><canvas id="dashScoreChart"></canvas></div></div>
+  <div class="card"><div class="card-title"><div class="card-title-left"><span class="icon">💙</span> Mood Trend</div></div><div class="chart-container"><canvas id="dashMoodChart"></canvas></div></div>
+  <div class="card" style="background:linear-gradient(135deg,#141820,#1c2230);border-color:var(--orange);"><div class="card-title"><div class="card-title-left"><span class="icon">🏅</span> Your Coach Says</div></div><p id="coachMsg" style="font-size:14px;line-height:1.6;color:var(--text);">Log your first day to get personalized feedback!</p></div>
+</div>
+
+<!-- ═══ HISTORY ═══════════════════════════════════════════════ -->
+<div id="view-history" class="view">
+  <div class="section-heading">Daily <span>History</span></div>
+  <div id="historyList"></div>
+</div>
+
+</main>
+
+<nav class="tabbar">
+  <button class="tabbar-btn active" data-tab="log" onclick="switchTab('log',this)"><span class="tb-icon">📝</span>Log</button>
+  <button class="tabbar-btn" data-tab="calendar" onclick="switchTab('calendar',this)"><span class="tb-icon">📅</span>Calendar</button>
+  <button class="tabbar-btn" data-tab="adventures" onclick="switchTab('adventures',this)"><span class="tb-icon">🏔️</span>Adventures</button>
+  <button class="tabbar-btn" data-tab="habits" onclick="switchTab('habits',this)"><span class="tb-icon">🔥</span>Habits</button>
+  <button class="tabbar-btn" data-tab="dashboard" onclick="switchTab('dashboard',this)"><span class="tb-icon">📊</span>Stats</button>
+  <button class="tabbar-btn" data-tab="history" onclick="switchTab('history',this)"><span class="tb-icon">📋</span>History</button>
+</nav>
+
+<script>
+// ============ DATA ============
+const quotes=["Don't count the days, make the days count. — Muhammad Ali","The body achieves what the mind believes.","Do something today that your future self will thank you for.","Life is either a daring adventure or nothing at all. — Helen Keller","Twenty years from now you'll be more disappointed by the things you didn't do. — Mark Twain","The mountains are calling and I must go. — John Muir","Push harder than yesterday if you want a different tomorrow.","Build a life you don't need a vacation from.","Small disciplines repeated with consistency lead to great achievements. — John C. Maxwell","Adventure is worthwhile in itself. — Amelia Earhart","We do not remember days, we remember moments. — Cesare Pavese","It always seems impossible until it's done. — Nelson Mandela","Champions are made in the hours nobody sees.","Suffer the pain of discipline or suffer the pain of regret. — Jim Rohn","The only person you're destined to become is the person you decide to be. — Emerson","A year from now you may wish you had started today. — Karen Lamb","Energy and persistence conquer all things. — Benjamin Franklin","Life begins at the end of your comfort zone.","You are one decision away from a completely different life.","Win the morning, win the day.","Do not go where the path may lead; go where there is no path and leave a trail. — Emerson","Consistency over intensity — every single time.","The goal is not to run a marathon. The goal is to become a runner.","You are what you repeatedly do. Excellence is not an act, but a habit.","A 1% improvement every day leads to being 37x better in a year.","Show up. Every day. No matter what.","The trail is the thing, not the end of the trail. — Louis L'Amour","Discipline is the bridge between goals and accomplishment. — Jim Rohn","If it doesn't challenge you, it doesn't change you.","Go where you feel most alive."];
+
+const ADV_COLORADO=[{name:"Maroon Bells Hike and Camp",icon:"🏕️"},{name:"3-Day Solo Hike: Aspen Cathedral & Snowmass Trail",icon:"⛺"},{name:"Ice Lakes Trail",icon:"🏔️"},{name:"Green River Float Trip",icon:"🛶"},{name:"Lost Creek Wilderness Loop",icon:"🌲"},{name:"Cross-Country Ski Race",icon:"⛷️"},{name:"Western Slope Camping Trip",icon:"🌄"},{name:"Kayak Platte River",icon:"🚣"},{name:"Great Sand Dunes Trip",icon:"🏜️"},{name:"Canyonlands Trip",icon:"🪨"},{name:"Glenwood Springs",icon:"♨️"},{name:"Visit Crested Butte",icon:"🎿"},{name:"Blue Lakes Trip — Ridgway",icon:"💧"},{name:"Lake Isabella",icon:"🏞️"},{name:"Hotchkiss Float Trip",icon:"🛶"},{name:"Everest Climbing Event",icon:"🧗"}];
+const ADV_USA=[{name:"Nebraska River Trip",icon:"🌊"},{name:"Idaho River Trip",icon:"🏞️"},{name:"Chicago Trip in May",icon:"🏙️"},{name:"Visit New York",icon:"🗽"},{name:"Hilton Honors Trip with Timeshare",icon:"🏨"},{name:"Hawaii Trip",icon:"🌺"},{name:"Puerto Rico",icon:"🌴"}];
+const ADV_GLOBAL=[{name:"Costa Rica",icon:"🦜"},{name:"Roatan",icon:"🤿"},{name:"Paris",icon:"🗼"},{name:"Spain",icon:"🇪🇸"},{name:"Vietnam",icon:"🏮"}];
+const YEARLY_G=[{name:"Get Scuba Certified",icon:"🤿"},{name:"Hike 2 Fourteeners (Mt Albert + Mt Yale)",icon:"🏔️"},{name:"Canyon River Trip with Girls",icon:"🛶"},{name:"Colorado Trail: Waterton to Breckenridge",icon:"🥾"}];
+const MICRO=[{name:"Bike to Work",icon:"🚴"},{name:"Pump Track with Girls",icon:"🚵"},{name:"Cold Plunge Mary's Glacier",icon:"🧊"},{name:"Breck Day Trip with Pump Track",icon:"🎿"},{name:"Mini Kids Beach — Golden",icon:"🏖️"},{name:"Peaks to Plains Trail",icon:"🥾"},{name:"Civic Green Park Splash Pad",icon:"💦"},{name:"Fiddler's Green Concert",icon:"🎶"},{name:"Lake Isabella Hike",icon:"🏞️"},{name:"Comedy Club",icon:"😂"},{name:"Pick Up Trash — Harriman Lake",icon:"🌊"},{name:"Water World Day",icon:"🎢"},{name:"Nederland Hike — Crater Lakes",icon:"🏔️"},{name:"Mount Flora Hike",icon:"🌸"},{name:"SUP or Kayak — Cherry Creek",icon:"🏄"},{name:"SUP or Kayak — Chatfield",icon:"🏄"},{name:"Kayak Area near Golden",icon:"🚣"},{name:"Tube Golden Area with Kids",icon:"🛟"},{name:"Chief Mountain Hike — Idaho Springs",icon:"⛰️"}];
+const MISOGI=[{name:"Quit Alcohol for the Full Year",icon:"🚫"},{name:"Complete AI Training Program",icon:"🤖"},{name:"Get Scuba Certified",icon:"🤿"}];
+const Q_HABITS=[{q:"Q1",label:"Jan–Mar",icon:"❄️",habits:["Daily Workouts","Read 20 min / day","Guitar Practice","Cut Processed Foods"]},{q:"Q2",label:"Apr–Jun",icon:"🌱",habits:["Daily Workouts","Cut Processed Foods","Guitar — Learn Song 1","Cold Plunge Weekly"]},{q:"Q3",label:"Jul–Sep",icon:"☀️",habits:["Daily Workouts","Read 20 min / day","AI Training Daily","Guitar — Learn Song 2"]},{q:"Q4",label:"Oct–Dec",icon:"🍂",habits:["Daily Workouts","Guitar — Learn Song 3","Cold Plunge Weekly","No Alcohol Streak"]}];
+const J_PROMPTS=["What is one win from yesterday worth celebrating?","What habit are you most proud of lately?","What would make today a perfect day?","How does your body feel right now?","What does your best self look like one year from now?","Who could you encourage or thank today?","What adventure are you most excited about this year?"];
+
+let logs=JSON.parse(localStorage.getItem('bac2026_logs')||'[]');
+let advState=JSON.parse(localStorage.getItem('bac2026_adv')||'{}');
+let calActivities=JSON.parse(localStorage.getItem('bac2026_calAct')||'{}');
+let charts={};
+let calViewMonth=new Date().getMonth();
+let selectedCalDate=null;
+const YEAR=2026;
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+// ============ SCORING ============
+function calcScore(l){
+  let alc=0,w=0,n=0,h=0,m=0;
+  if(l.noAlcohol) alc=100;
+  if(l.coldPlunge)w+=100; if(l.sauna)w+=150;
+  w+=(l.instaCount||0)*75;
+  w+=(l.runMiles||0)*50; w+=(l.bikeMiles||0)*15;
+  w+=(l.pushups||0)*1; w+=(l.situps||0)*1; w+=(l.pullups||0)*3; w+=(l.squats||0)*1;
+  w+=(l.swimLaps||0)*5; w+=(l.armWorkouts||0)*75;
+  if(l.water)n+=10; if(l.smoothie)n+=25; if(l.proteinShake)n+=25; if(l.greenJuice)n+=25;
+  if(l.oliveOil)n+=25; if(l.cayenne)n+=25;
+  if(l.processed)n-=50;
+  if(l.guitar)h+=10; if(l.read)h+=5; if(l.ai)h+=5; if(l.floss)h+=10;
+  if(l.meditate)m+=50; if(l.gratitude)m+=5;
+  return{total:alc+w+n+h+m,alcohol:alc,workout:w,nutrition:n,habits:h,mindset:m};
+}
+
+// ============ INIT ============
+function init(){
+  const now=new Date();
+  document.getElementById('headerDate').textContent=now.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  document.getElementById('dailyQuote').textContent=quotes[now.getDate()%quotes.length];
+  document.getElementById('logDate').value=ds(now);
+  document.getElementById('journalPrompt').textContent='"'+J_PROMPTS[now.getDay()]+'"';
+  loadLogForDate(ds(now));
+  renderAdventures();
+  renderHabitsTab();
+}
+
+function ds(d){return d.toISOString().slice(0,10);}
+function parseDate(s){const[y,mo,d]=s.split('-').map(Number);return new Date(y,mo-1,d);}
+function dim(m,y){return new Date(y,m+1,0).getDate();}
+function fdm(m,y){return new Date(y,m,1).getDay();}
+
+// ============ TABS ============
+function switchTab(id,el){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.tabbar-btn').forEach(t=>t.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  document.querySelectorAll('.tabbar-btn[data-tab="'+id+'"]').forEach(b=>b.classList.add('active'));
+  window.scrollTo({top:0,behavior:'instant'});
+  if(id==='calendar')renderCalendar();
+  if(id==='dashboard')renderDashboard();
+  if(id==='history')renderHistory();
+  if(id==='habits')renderHabitsTab();
+  if(id==='adventures')updateAdvStats();
+}
+
+// ============ ACCORDION ============
+function toggleAccordion(id){
+  document.getElementById(id).classList.toggle('open');
+}
+
+// ============ TOGGLES / STEPPERS ============
+function tog(id,cls){const el=document.getElementById(id);if(el.classList.contains(cls))el.classList.remove(cls);else el.classList.add(cls);}
+function toggleMoodTag(btn){btn.classList.toggle('selected');}
+function selectAlcMood(btn){document.querySelectorAll('#alcoholMood .mood-btn').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');}
+function updateSlider(inp,out){document.getElementById(out).textContent=document.getElementById(inp).value;}
+function isOn(id,cls='on'){return document.getElementById(id)?.classList.contains(cls);}
+
+let stepperValues={};
+function stepVal(key,delta,min){
+  const cur=stepperValues[key]||0;
+  let next=Math.round((cur+delta)*100)/100;
+  if(next<min)next=min;
+  stepperValues[key]=next;
+  const disp=document.getElementById(key+'_disp');
+  if(disp)disp.textContent=(next%1===0)?next:next.toFixed(2);
+  liveUpdate();
+}
+function setStepperDisplay(key,val){
+  stepperValues[key]=val||0;
+  const disp=document.getElementById(key+'_disp');
+  if(disp)disp.textContent=((val||0)%1===0)?(val||0):(val||0).toFixed(2);
+}
+
+// ============ LIVE SCORE UPDATE ============
+function liveUpdate(){
+  const l=readForm(),sc=calcScore(l),goal=500,pct=Math.min((sc.total/goal)*100,100);
+  document.getElementById('liveTotal').textContent=sc.total;
+  document.getElementById('liveGoalText').textContent=sc.total+' / '+goal+' pts — '+(sc.total>=goal?'🔥 goal smashed!':sc.total>=250?'keep stacking!':'build the streak!');
+  document.getElementById('liveProgressBar').style.width=pct+'%';
+  document.getElementById('liveTotal').className='scoreboard-total '+(sc.total>=goal?'green':'orange');
+  [['Alcohol','alcohol'],['Workout','workout'],['Nutrition','nutrition'],['Habits','habits'],['Mindset','mindset']].forEach(([k,key])=>{
+    const e=document.getElementById('sc'+k),ce=document.getElementById('cardSc'+k);
+    if(e){e.textContent=sc[key]||0;e.className='sec-val '+(sc[key]>0?'green':'orange');}
+    if(ce){ce.textContent=sc[key]||0;ce.className='accordion-score '+(sc[key]>0?'has-pts':'');}
+  });
+}
+
+// ============ FORM READ / WRITE ============
+function readForm(){
+  return{
+    date:document.getElementById('logDate').value,
+    noAlcohol:isOn('togNoAlcohol'),drank:isOn('togDrank','on-red'),
+    alcoholMood:[...document.querySelectorAll('#alcoholMood .mood-btn.selected')].map(b=>b.textContent.trim())[0]||'',
+    alcoholNotes:document.getElementById('alcoholNotes').value,
+    coldPlunge:isOn('togColdPlunge','on-orange'),sauna:isOn('togSauna','on-orange'),
+    runMiles:stepperValues.runMiles||0,bikeMiles:stepperValues.bikeMiles||0,
+    instaCount:stepperValues.instaCount||0,
+    pushups:stepperValues.pushups||0,situps:stepperValues.situps||0,
+    pullups:stepperValues.pullups||0,squats:stepperValues.squats||0,swimLaps:stepperValues.swimLaps||0,
+    armWorkouts:stepperValues.armWorkouts||0,
+    workoutNotes:document.getElementById('workoutNotes').value,
+    water:isOn('togWater'),smoothie:isOn('togSmoothie'),proteinShake:isOn('togProteinShake'),greenJuice:isOn('togGreenJuice'),
+    oliveOil:isOn('togOliveOil'),cayenne:isOn('togCayenne'),processed:isOn('togProcessed','on-red'),
+    nutritionNotes:document.getElementById('nutritionNotes').value,
+    guitar:isOn('togGuitar'),read:isOn('togRead'),ai:isOn('togAI'),floss:isOn('togFloss'),
+    habitsNotes:document.getElementById('habitsNotes').value,
+    meditate:isOn('togMeditate'),gratitude:isOn('togGratitude'),
+    intentionText:document.getElementById('intentionText').value,prioritiesText:document.getElementById('prioritiesText').value,gratitudeText:document.getElementById('gratitudeText').value,
+    moodScore:+document.getElementById('moodSlider').value,
+    feelings:[...document.querySelectorAll('#feelingTags .mood-btn.selected')].map(b=>b.textContent.trim()),
+    winText:document.getElementById('winText').value,journalText:document.getElementById('journalText').value
+  };
+}
+
+function fillForm(l){
+  const sv=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v||'';};
+  const st=(id,cls,v)=>{const e=document.getElementById(id);if(!e)return;e.classList.remove('on','on-orange','on-red');if(v)e.classList.add(cls);};
+  st('togNoAlcohol','on',l.noAlcohol);st('togDrank','on-red',l.drank);sv('alcoholNotes',l.alcoholNotes);
+  document.querySelectorAll('#alcoholMood .mood-btn').forEach(b=>b.classList.toggle('selected',b.textContent.trim()===l.alcoholMood));
+  st('togColdPlunge','on-orange',l.coldPlunge);st('togSauna','on-orange',l.sauna);
+  setStepperDisplay('runMiles',l.runMiles);setStepperDisplay('bikeMiles',l.bikeMiles);setStepperDisplay('instaCount',l.instaCount);
+  setStepperDisplay('pushups',l.pushups);setStepperDisplay('situps',l.situps);setStepperDisplay('pullups',l.pullups);
+  setStepperDisplay('squats',l.squats);setStepperDisplay('swimLaps',l.swimLaps);setStepperDisplay('armWorkouts',l.armWorkouts);
+  sv('workoutNotes',l.workoutNotes);
+  st('togWater','on',l.water);st('togSmoothie','on',l.smoothie);st('togProteinShake','on',l.proteinShake);st('togGreenJuice','on',l.greenJuice);
+  st('togOliveOil','on',l.oliveOil);st('togCayenne','on',l.cayenne);st('togProcessed','on-red',l.processed);sv('nutritionNotes',l.nutritionNotes);
+  st('togGuitar','on',l.guitar);st('togRead','on',l.read);st('togAI','on',l.ai);st('togFloss','on',l.floss);
+  sv('habitsNotes',l.habitsNotes);
+  st('togMeditate','on',l.meditate);st('togGratitude','on',l.gratitude);
+  sv('intentionText',l.intentionText);sv('prioritiesText',l.prioritiesText);sv('gratitudeText',l.gratitudeText);
+  if(l.moodScore){document.getElementById('moodSlider').value=l.moodScore;document.getElementById('moodVal').textContent=l.moodScore;}
+  document.querySelectorAll('#feelingTags .mood-btn').forEach(b=>b.classList.toggle('selected',(l.feelings||[]).includes(b.textContent.trim())));
+  sv('winText',l.winText);sv('journalText',l.journalText);
+  liveUpdate();
+}
+
+function clearForm(){
+  ['togNoAlcohol','togColdPlunge','togSauna','togWater','togSmoothie','togProteinShake','togGreenJuice','togOliveOil','togCayenne','togGuitar','togRead','togAI','togFloss','togMeditate','togGratitude'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.remove('on','on-orange','on-red');});
+  ['togDrank','togProcessed'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.remove('on','on-orange','on-red');});
+  ['runMiles','bikeMiles','instaCount','pushups','situps','pullups','squats','swimLaps','armWorkouts'].forEach(k=>setStepperDisplay(k,0));
+  ['workoutNotes','nutritionNotes','habitsNotes','alcoholNotes','intentionText','prioritiesText','gratitudeText','winText','journalText'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  document.querySelectorAll('#alcoholMood .mood-btn').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('moodSlider').value=7;document.getElementById('moodVal').textContent=7;
+  document.querySelectorAll('#feelingTags .mood-btn').forEach(b=>b.classList.remove('selected'));
+  liveUpdate();
+}
+
+function loadLogForDate(d){const l=logs.find(x=>x.date===d);if(l)fillForm(l);else clearForm();}
+
+function shiftLogDate(delta){
+  const cur=parseDate(document.getElementById('logDate').value);
+  cur.setDate(cur.getDate()+delta);
+  const newStr=ds(cur);
+  document.getElementById('logDate').value=newStr;
+  loadLogForDate(newStr);
+}
+
+function saveLog(){
+  const l=readForm(),sc=calcScore(l);
+  Object.assign(l,{score:sc.total,secAlcohol:sc.alcohol,secWorkout:sc.workout,secNutrition:sc.nutrition,secHabits:sc.habits,secMindset:sc.mindset});
+  logs=logs.filter(x=>x.date!==l.date);logs.push(l);logs.sort((a,b)=>a.date.localeCompare(b.date));
+  localStorage.setItem('bac2026_logs',JSON.stringify(logs));
+  const b=document.getElementById('banner');b.style.display='block';
+  if(l.score>=500){b.className='';b.classList.add('great');b.innerHTML='🔥 <strong>GOAL SMASHED!</strong> '+l.score+' pts today. You\'re building the life you want — one day at a time.';}
+  else if(l.score>=250){b.className='';b.classList.add('great');b.innerHTML='✅ <strong>Strong day!</strong> '+l.score+' pts. Keep stacking.';}
+  else{b.className='';b.classList.add('motivate');b.innerHTML='📈 <strong>Logged!</strong> '+l.score+' pts today.';}
+  window.scrollTo({top:0,behavior:'smooth'});
+  setTimeout(()=>{b.style.display='none';},4000);
+  if(navigator.vibrate)navigator.vibrate(30);
+}
+
+// ============ CALENDAR ============
+function calPrev(){calViewMonth=Math.max(0,calViewMonth-1);renderCalendar();}
+function calNext(){calViewMonth=Math.min(11,calViewMonth+1);renderCalendar();}
+
+function renderCalendar(){
+  const now=new Date(),m=calViewMonth,y=YEAR,days=dim(m,y),first=fdm(m,y),todayStr=ds(now);
+  document.getElementById('calMonthLabel').textContent=MONTHS[m]+' '+y;
+  const loggedM=logs.filter(l=>l.date.startsWith(y+'-'+String(m+1).padStart(2,'0')));
+  document.getElementById('calMonthProgress').textContent=loggedM.length+' of '+days+' days logged';
+
+  const grid=document.getElementById('calGrid');grid.innerHTML='';
+  for(let i=0;i<first;i++){const e=document.createElement('div');e.className='cal-cell-big empty-cell';grid.appendChild(e);}
+  for(let d=1;d<=days;d++){
+    const dateStr=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const logged=logs.find(l=>l.date===dateStr);
+    const act=calActivities[dateStr];
+    const isToday=dateStr===todayStr;
+    const isSelected=dateStr===selectedCalDate;
+    const cell=document.createElement('div');
+    cell.className='cal-cell-big'+(isToday?' today':'')+(logged?' logged':'')+(isSelected?' selected':'');
+    const num=document.createElement('div');num.className='day-num';num.textContent=d;cell.appendChild(num);
+    if(act&&act.label){
+      const tag=document.createElement('div');
+      tag.className='day-activity c-'+(act.color||'default');
+      tag.textContent=act.label;
+      cell.appendChild(tag);
+    }
+    if(logged&&logged.score){
+      const sc=document.createElement('div');sc.className='day-score-dot';cell.appendChild(sc);
+    }
+    cell.onclick=()=>openDayPanel(dateStr);
+    grid.appendChild(cell);
+  }
+  renderUpcoming();
+}
+
+function openDayPanel(dateStr){
+  selectedCalDate=dateStr;
+  renderCalendar();
+  document.getElementById('sheetOverlay').classList.add('open');
+  document.getElementById('daySheet').classList.add('open');
+  const d=parseDate(dateStr);
+  document.getElementById('calDayPanelTitle').textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  const act=calActivities[dateStr]||{};
+  document.getElementById('calDayActivity').value=act.label||'';
+  document.getElementById('calDayNotes').value=act.notes||'';
+  document.querySelectorAll('.color-dot').forEach(dot=>{dot.classList.toggle('active',dot.dataset.color===(act.color||''));});
+  const logged=logs.find(l=>l.date===dateStr);
+  const scoreEl=document.getElementById('calDayScore'),subEl=document.getElementById('calDayScoreSub');
+  if(logged){
+    scoreEl.textContent=logged.score+' pts';
+    scoreEl.style.color=logged.score>=400?'var(--green)':logged.score>=200?'var(--orange)':'var(--accent)';
+    subEl.textContent='Logged ✓ — tap "Log" tab to edit';
+  } else {
+    scoreEl.textContent='—';scoreEl.style.color='var(--muted)';subEl.textContent='Not logged yet';
+  }
+}
+function closeDayPanel(){
+  selectedCalDate=null;
+  document.getElementById('sheetOverlay').classList.remove('open');
+  document.getElementById('daySheet').classList.remove('open');
+  renderCalendar();
+}
+function saveDayActivity(){
+  if(!selectedCalDate)return;
+  const label=document.getElementById('calDayActivity').value.trim();
+  const notes=document.getElementById('calDayNotes').value;
+  const existing=calActivities[selectedCalDate]||{};
+  if(!label&&!notes){delete calActivities[selectedCalDate];}
+  else{calActivities[selectedCalDate]={...existing,label,notes};}
+  localStorage.setItem('bac2026_calAct',JSON.stringify(calActivities));
+  renderCalendar();
+}
+function setDayColor(color){
+  if(!selectedCalDate)return;
+  if(!calActivities[selectedCalDate])calActivities[selectedCalDate]={};
+  calActivities[selectedCalDate].color=color;
+  localStorage.setItem('bac2026_calAct',JSON.stringify(calActivities));
+  document.querySelectorAll('.color-dot').forEach(dot=>dot.classList.toggle('active',dot.dataset.color===color));
+  renderCalendar();
+}
+function applyQuickTag(btn){
+  document.getElementById('calDayActivity').value=btn.textContent.trim();
+  saveDayActivity();
+}
+function renderUpcoming(){
+  const todayStr=ds(new Date());
+  const upcoming=Object.entries(calActivities).filter(([date,act])=>date>=todayStr&&act.label).sort(([a],[b])=>a.localeCompare(b)).slice(0,12);
+  const list=document.getElementById('calUpcomingList');
+  if(!list)return;
+  if(!upcoming.length){list.innerHTML='<div class="empty-state">No upcoming activities yet.<br>Tap any day on the calendar to add one.</div>';return;}
+  list.innerHTML=upcoming.map(([date,act])=>{
+    const d=parseDate(date),label=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+    return'<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);" onclick="openDayPanel(\''+date+'\')">'+
+      '<div style="font-size:11px;color:var(--muted);min-width:78px;">'+label+'</div>'+
+      '<div class="day-activity c-'+(act.color||'default')+'" style="font-size:12px;padding:4px 9px;">'+act.label+'</div>'+
+      (act.notes?'<div style="font-size:11px;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+act.notes+'</div>':'')+
+      '</div>';
+  }).join('');
+}
+
+// ============ ADVENTURES ============
+function renderAdventures(){
+  const mkList=(list,items,prefix)=>{if(!list)return;list.innerHTML=items.map((a,i)=>{const done=advState[prefix+i];return'<div class="adventure-card'+(done?' done':'')+'" onclick="toggleAdv(\''+prefix+i+'\')"><div class="adv-icon">'+a.icon+'</div><div style="flex:1;"><div class="adv-name">'+a.name+'</div></div><div class="adv-check">'+(done?'✓':'')+'</div></div>';}).join('');};
+  mkList(document.getElementById('advColoradoList'),ADV_COLORADO,'co_');
+  mkList(document.getElementById('advUSAList'),ADV_USA,'usa_');
+  mkList(document.getElementById('advGlobalList'),ADV_GLOBAL,'global_');
+  mkList(document.getElementById('advYearlyList'),YEARLY_G,'yr_');
+  const ml=document.getElementById('advMicroList');
+  if(ml)ml.innerHTML=MICRO.map((a,i)=>{const done=advState['micro_'+i];return'<div class="adventure-card'+(done?' done':'')+'" onclick="toggleAdv(\'micro_'+i+'\')"><div class="adv-icon">'+a.icon+'</div><div style="flex:1;"><div class="adv-name">'+a.name+'</div></div><div class="adv-check">'+(done?'✓':'')+'</div></div>';}).join('');
+  const msl=document.getElementById('misogiList');
+  if(msl)msl.innerHTML=MISOGI.map((a,i)=>{const done=advState['misogi_'+i];return'<div class="adventure-card'+(done?' done':'')+'" onclick="toggleAdv(\'misogi_'+i+'\')" style="border-color:'+(done?'var(--green)':'var(--red)')+'"><div class="adv-icon">'+a.icon+'</div><div style="flex:1;"><div class="adv-name" style="font-size:14px;font-weight:500;">'+a.name+'</div></div><div class="adv-check">'+(done?'✓':'')+'</div></div>';}).join('');
+  updateAdvStats();
+}
+function toggleAdv(key){
+  advState[key]=!advState[key];
+  localStorage.setItem('bac2026_adv',JSON.stringify(advState));
+  renderAdventures();
+  if(navigator.vibrate)navigator.vibrate(15);
+}
+function updateAdvStats(){
+  const el=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  const coDone=ADV_COLORADO.filter((_,i)=>advState['co_'+i]).length;
+  const usaDone=ADV_USA.filter((_,i)=>advState['usa_'+i]).length;
+  const globalDone=ADV_GLOBAL.filter((_,i)=>advState['global_'+i]).length;
+  const microDone=MICRO.filter((_,i)=>advState['micro_'+i]).length;
+  el('advColoradoDone',coDone);el('advUSADone',usaDone);el('advGlobalDone',globalDone);el('advMicroDone',microDone);
+  el('badgeColorado',coDone+' / '+ADV_COLORADO.length);
+  el('badgeUSA',usaDone+' / '+ADV_USA.length);
+  el('badgeGlobal',globalDone+' / '+ADV_GLOBAL.length);
+  el('badgeMicro',microDone+' / '+MICRO.length);
+  el('kpiAdventures',coDone+usaDone+globalDone+microDone);
+}
+
+// ============ HABITS TAB ============
+let selectedQ=Math.floor(new Date().getMonth()/3);
+function selectQ(i){selectedQ=i;document.querySelectorAll('[id^=qTab]').forEach((b,j)=>b.classList.toggle('selected',j===i));renderHabitsTab();}
+function renderHabitsTab(){
+  document.querySelectorAll('[id^=qTab]').forEach((b,j)=>b.classList.toggle('selected',j===selectedQ));
+  const q=Q_HABITS[selectedQ],list=document.getElementById('qHabitList');
+  if(list)list.innerHTML=q.habits.map(h=>'<div style="display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);"><div style="font-size:13.5px;font-weight:500;color:var(--text);">'+q.icon+' '+h+'</div></div>').join('');
+  const last7=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);last7.push(ds(d));}
+  renderStreakRow('habGuitarRow',last7,l=>l.guitar);renderStreakRow('habReadRow',last7,l=>l.read);renderStreakRow('habAlcRow',last7,l=>l.noAlcohol);renderStreakRow('habFlossRow',last7,l=>l.floss);
+  const el=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  el('habAlcFree',calcFieldStreak('noAlcohol'));
+  el('habGuitar',logs.filter(l=>last7.includes(l.date)&&l.guitar).length);
+  el('habRead',logs.filter(l=>last7.includes(l.date)&&l.read).length);
+  const r7=logs.filter(l=>last7.includes(l.date));
+  el('habAvgScore',r7.length?Math.round(r7.reduce((s,l)=>s+(l.score||0),0)/r7.length):'—');
+  if(charts['habChart'])charts['habChart'].destroy();
+  const ctx=document.getElementById('habitsChart')?.getContext('2d');
+  const last14=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);last14.push(ds(d));}
+  if(ctx){
+    const keys=['guitar','read','noAlcohol','floss'],colors=['rgba(245,197,66,0.7)','rgba(91,141,238,0.7)','rgba(34,200,122,0.7)','rgba(240,160,64,0.7)'],labels=['Guitar','Read','No Alc','Floss'];
+    charts['habChart']=new Chart(ctx,{type:'bar',data:{labels:last14.map(d=>d.slice(8)),datasets:keys.map((k,i)=>({label:labels[i],data:last14.map(dt=>{const l=logs.find(x=>x.date===dt);return l&&l[k]?1:0;}),backgroundColor:colors[i],borderRadius:3,stack:'h'}))},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#6b7a99',font:{size:9}},position:'bottom'}},scales:{x:{stacked:true,grid:{color:'#1c2230'},ticks:{color:'#6b7a99',font:{size:9}}},y:{stacked:true,max:4,grid:{color:'#1c2230'},ticks:{color:'#6b7a99',font:{size:9}}}}}});
+  }
+  renderAdventures();
+}
+function renderStreakRow(id,dates,fn){const el=document.getElementById(id);if(!el)return;el.innerHTML=dates.map(d=>{const log=logs.find(l=>l.date===d),done=log&&fn(log);return'<div class="streak-dot '+(done?'g':'empty')+'">'+(done?'✓':'')+'</div>';}).join('');}
+function calcFieldStreak(field){let c=0;const d=new Date();if(!logs.find(l=>l.date===ds(d)&&l[field]))d.setDate(d.getDate()-1);while(true){const s=ds(d),log=logs.find(l=>l.date===s);if(log&&log[field]){c++;d.setDate(d.getDate()-1);}else break;}return c;}
+
+// ============ DASHBOARD ============
+function renderDashboard(){
+  const last7=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);last7.push(ds(d));}
+  const r7=logs.filter(l=>last7.includes(l.date)),avg7=r7.length?Math.round(r7.reduce((s,l)=>s+(l.score||0),0)/r7.length):0;
+  const aS=calcFieldStreak('noAlcohol'),mAvg=r7.length?+(r7.reduce((s,l)=>s+(l.moodScore||0),0)/r7.length).toFixed(1):0;
+  const el=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  el('kpiAvgScore',avg7||'—');el('kpiAlcFree',aS||'—');el('kpiMood',mAvg||'—');
+  updateAdvStats();
+  const fr=(fid,vid,val,max,color)=>{const f=document.getElementById(fid),v=document.getElementById(vid);if(!f||!v)return;f.style.strokeDashoffset=163.4-(163.4*(Math.min(val,max)/max));f.style.stroke=color;v.textContent=val;};
+  fr('ringGuitarFill','ringGuitarVal',r7.filter(l=>l.guitar).length,7,'var(--yellow)');
+  fr('ringReadFill','ringReadVal',r7.filter(l=>l.read).length,7,'var(--accent)');
+  fr('ringAlcFill','ringAlcVal',r7.filter(l=>l.noAlcohol).length,7,'var(--green)');
+  fr('ringFlossFill','ringFlossVal',r7.filter(l=>l.floss).length,7,'var(--orange)');
+  renderStreakRow('dashGuitarRow',last7,l=>l.guitar);renderStreakRow('dashReadRow',last7,l=>l.read);renderStreakRow('dashAlcRow',last7,l=>l.noAlcohol);renderStreakRow('dashFlossRow',last7,l=>l.floss);
+  if(charts['dScore'])charts['dScore'].destroy();
+  const sc=document.getElementById('dashScoreChart')?.getContext('2d'),r30=logs.slice(-30);
+  if(sc&&r30.length){charts['dScore']=new Chart(sc,{type:'bar',data:{labels:r30.map(l=>l.date.slice(5)),datasets:[{label:'Score',data:r30.map(l=>l.score||0),backgroundColor:r30.map(l=>(l.score||0)>=400?'rgba(34,200,122,0.8)':(l.score||0)>=200?'rgba(240,160,64,0.8)':'rgba(91,141,238,0.6)'),borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#1c2230'},ticks:{color:'#6b7a99',font:{size:9}}},y:{min:0,grid:{color:'#1c2230'},ticks:{color:'#6b7a99',font:{size:9}}}}}});}
+  if(charts['dMood'])charts['dMood'].destroy();
+  const mc=document.getElementById('dashMoodChart')?.getContext('2d');
+  if(mc&&r30.length){charts['dMood']=new Chart(mc,{type:'line',data:{labels:r30.map(l=>l.date.slice(5)),datasets:[{label:'Mood',data:r30.map(l=>l.moodScore||null),borderColor:'rgba(91,141,238,0.9)',backgroundColor:'rgba(91,141,238,0.15)',fill:true,tension:0.4,pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#1c2230'},ticks:{color:'#6b7a99',font:{size:9}}},y:{min:0,max:10,grid:{color:'#1c2230'},ticks:{color:'#6b7a99',font:{size:9}}}}}});}
+  const coach=document.getElementById('coachMsg');
+  if(coach&&logs.length){
+    if(aS>=14)coach.innerHTML='🚫 <strong>'+aS+' alcohol-free days.</strong> Your future self is already thanking you. The Misogi is in action.';
+    else if(avg7>=400)coach.innerHTML='🏆 <strong>You\'re averaging '+avg7+' pts this week.</strong> Elite level. The adventures you\'re chasing are getting closer every day you show up.';
+    else coach.innerHTML='📈 <strong>Keep stacking!</strong> Your 7-day average is '+avg7+' pts. Hit your habits today — which adventure are you training for?';
+  }
+}
+
+// ============ HISTORY ============
+function renderHistory(){
+  const list=document.getElementById('historyList');
+  if(!logs.length){list.innerHTML='<div class="empty-state">No logs yet.<br>Start logging today!</div>';return;}
+  list.innerHTML=[...logs].reverse().map(l=>{
+    const d=parseDate(l.date),dateLabel=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+    const scoreColor=l.score>=400?'green':l.score>=200?'orange':'blue';
+    let badges='';
+    badges+='<span class="badge '+(l.noAlcohol?'green':'red')+'">'+(l.noAlcohol?'🚫 Clean':'🍺 Drank')+'</span>';
+    if(l.guitar)badges+='<span class="badge orange">🎸 Guitar</span>';
+    if(l.read)badges+='<span class="badge blue">📖 Read</span>';
+    if(l.meditate)badges+='<span class="badge green">🧘 50pt</span>';
+    if(l.floss)badges+='<span class="badge blue">🦷</span>';
+    return'<div class="history-list-item" onclick="document.getElementById(\'logDate\').value=\''+l.date+'\';loadLogForDate(\''+l.date+'\');switchTab(\'log\',document.querySelector(\'[data-tab=log]\'))">'+
+      '<div class="hli-top"><div class="hli-date">'+dateLabel+'</div><span class="badge '+scoreColor+'">'+(l.score>=400?'🔥 ':'')+(l.score||0)+' pts</span></div>'+
+      '<div class="hli-badges">'+badges+'</div>'+
+      (l.winText?'<div class="hli-win">"'+l.winText+'"</div>':'')+
+      '</div>';
+  }).join('');
+}
+
+init();
+</script>
+</body>
+</html>
